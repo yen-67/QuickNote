@@ -9,6 +9,15 @@ const themeToggle = document.querySelector('#theme-toggle');
 let notes = JSON.parse(localStorage.getItem('quickNotes')) || [];
 let currentCategory = 'All Notes';
 
+// Available note colors
+const noteColors = {
+    blue: '#2563eb',
+    green: '#16a34a',
+    yellow: '#d97706',
+    pink: '#db2777',
+    purple: '#9333ea'
+};
+
 // Save notes
 function saveNotes() {
     localStorage.setItem('quickNotes', JSON.stringify(notes));
@@ -59,6 +68,10 @@ function displayNotes(searchText = '', selectedCategory = 'All Notes') {
         const card = document.createElement('div');
         card.className = 'note-card';
 
+        const selectedColor = noteColors[note.color] || noteColors.blue;
+
+        card.style.borderLeft = `8px solid ${selectedColor}`;
+
         const title = document.createElement('h3');
         title.textContent = note.title || 'Untitled';
 
@@ -67,6 +80,11 @@ function displayNotes(searchText = '', selectedCategory = 'All Notes') {
 
         const category = document.createElement('small');
         category.textContent = 'Category: ' + (note.category || 'Personal');
+
+        const colorLabel = document.createElement('small');
+        colorLabel.textContent = 'Color: ' +
+            (note.color || 'blue').charAt(0).toUpperCase() +
+            (note.color || 'blue').slice(1);
 
         const date = document.createElement('small');
         date.textContent = note.createdAt
@@ -107,6 +125,8 @@ function displayNotes(searchText = '', selectedCategory = 'All Notes') {
             content,
             category,
             document.createElement('br'),
+            colorLabel,
+            document.createElement('br'),
             date,
             document.createElement('br'),
             pinButton,
@@ -146,6 +166,14 @@ function createEditor(editIndex = null) {
             <option value="Work">Work</option>
         </select>
 
+        <select id="note-color">
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+            <option value="yellow">Yellow</option>
+            <option value="pink">Pink</option>
+            <option value="purple">Purple</option>
+        </select>
+
         <p id="auto-save-status">Not saved yet</p>
 
         <button id="save-note">Save Note</button>
@@ -157,15 +185,18 @@ function createEditor(editIndex = null) {
     const titleInput = editor.querySelector('#note-title');
     const contentInput = editor.querySelector('#note-content');
     const categoryInput = editor.querySelector('#note-category');
+    const colorInput = editor.querySelector('#note-color');
     const status = editor.querySelector('#auto-save-status');
 
     if (isEditing) {
         titleInput.value = currentNote.title || '';
         contentInput.value = currentNote.content || '';
         categoryInput.value = currentNote.category || 'Personal';
+        colorInput.value = currentNote.color || 'blue';
         status.textContent = 'Ready to edit';
     } else {
         categoryInput.value = 'Personal';
+        colorInput.value = 'blue';
     }
 
     function persistNote() {
@@ -179,6 +210,7 @@ function createEditor(editIndex = null) {
                 title,
                 content,
                 category: categoryInput.value,
+                color: colorInput.value,
                 createdAt: Date.now(),
                 pinned: false
             });
@@ -190,6 +222,7 @@ function createEditor(editIndex = null) {
                 title,
                 content,
                 category: categoryInput.value,
+                color: colorInput.value,
                 createdAt: notes[activeEditIndex].createdAt || Date.now()
             };
         }
@@ -218,6 +251,7 @@ function createEditor(editIndex = null) {
     titleInput.addEventListener('input', scheduleAutoSave);
     contentInput.addEventListener('input', scheduleAutoSave);
     categoryInput.addEventListener('change', scheduleAutoSave);
+    colorInput.addEventListener('change', scheduleAutoSave);
 
     editor.querySelector('#save-note').addEventListener('click', () => {
         clearTimeout(autoSaveTimer);
