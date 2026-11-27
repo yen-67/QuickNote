@@ -4,6 +4,10 @@
 
 QuickNote is a desktop-based note management application developed using Electron, HTML, CSS, and JavaScript. It helps users create, organize, edit, and manage their personal notes in a simple and user-friendly interface.
 
+## Application Preview
+
+![QuickNote Application Preview](assets/quicknote-preview.png)
+
 ## Features
 
 - **Create Notes:** Create new notes easily.
